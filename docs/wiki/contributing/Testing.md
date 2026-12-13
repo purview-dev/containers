@@ -104,7 +104,7 @@ existed are never deleted, and the shared image store and host bind mounts are u
 
 The WSLC half used to be manual-only because no hosted runner was assumed to have WSL Containers. That is
 no longer true: GitHub's `windows-2025` runner is Windows Server 2025 with hardware nested virtualisation,
-and WSL Containers ships in the stable WSL channel, so `wsl --update` brings the runner to WSL 3.0.5 or
+and WSL Containers ships in the stable WSL channel, so `wsl --update` brings the runner to WSL 3.1.0 or
 later, including `wslc`. The workflow checks `C:\Program Files\WSL\wslc.exe` and prints its version by
 absolute path; the library itself finds `wslc` there without a `PATH` change.
 
@@ -129,7 +129,7 @@ gh run watch
 Windows runners bill at 2× and the full module matrix pulls several GB of images on a cold runner, so the
 full matrix is nightly rather than per-PR. The WSLC suites run on the hosted `windows-2025` runner;
 GitHub's hosted `windows-2022` runner cannot run them. The WSLC API surface is pinned by the
-`Microsoft.WSL.Containers` package (3.0.5), so a runner whose WSL is older than that floor, or newer than
+`Microsoft.WSL.Containers` package (3.1.0), so a runner whose WSL is older than that floor, or newer than
 the bundled SDK supports, reports the runtime as incompatible. The workflow sets `PURVIEW_CONTAINERS_REQUIRE_BACKEND=wsl`, which turns that into a failed
 job rather than a green run with every test skipped.
 
@@ -140,7 +140,7 @@ Register a **Windows x64** runner for this repository (or organisation) with the
 
 - A host that meets the
   [host requirements](../Consumer-Requirements.md#host-requirements-wsl-containers-backend): x64, a Windows
-  where WSL 2 runs, virtualisation enabled, and **WSL 3.0.5 or later** from the stable channel
+  where WSL 2 runs, virtualisation enabled, and **WSL 3.1.0 or later** from the stable channel
   (`wsl --install --no-distribution` or `wsl --update`), verified with `wsl --version` and `wslc version`.
 - The **.NET 11 SDK** the repository pins in `global.json` (`11.0.100`).
 - GitHub Actions runner **2.327.1 or later**: the workflows use `actions/checkout@v7` and

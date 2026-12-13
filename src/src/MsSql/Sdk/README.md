@@ -11,7 +11,7 @@ connection-string generation and readiness probing.
 
 ## Requirements
 
-- **WSL Containers backend:** an x64 Windows host with WSL 3.0.5 or later (`wsl --install --no-distribution` or `wsl --update`), and a
+- **WSL Containers backend:** an x64 Windows host with WSL 3.1.0 or later (`wsl --install --no-distribution` or `wsl --update`), and a
   `.NET 10` or `.NET 11` project. A platform-neutral `net10.0` or `net11.0` project binds the portable facade and gets
   automatic WSLC-or-Docker selection; a Windows target framework
   (`net10.0-windows10.0.19041.0` or `net11.0-windows10.0.19041.0`, x64 only; ARM64 is not supported) binds the implementation directly. The

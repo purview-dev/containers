@@ -51,7 +51,7 @@ public sealed record WslContainerRuntimeOptions
 
 	/// <summary>
 	/// Hostname that containers can use to reach services listening on the Windows host loopback
-	/// interface. <c>null</c> (the default) disables host loopback. Requires WSL 3.0.5 or later.
+	/// interface. <c>null</c> (the default) disables host loopback. Requires WSL 3.1.0 or later.
 	/// </summary>
 	/// <remarks>
 	/// The setting is session-wide. Use it when a container must call a service that runs directly on

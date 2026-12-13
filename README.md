@@ -20,7 +20,7 @@ A Testcontainers-style library for .NET that runs throwaway Linux containers for
 > **[Backends: WSLC or Docker](docs/wiki/Backends.md)** — comparison, side-by-side project setup, CI
 > example and troubleshooting.
 
-The WSLC backend uses `Microsoft.WSL.Containers` 3.0.5 for lifecycle, images, named networks and aliases,
+The WSLC backend uses `Microsoft.WSL.Containers` 3.1.0 for lifecycle, images, named networks and aliases,
 Linux capabilities and session host-loopback support, with a bounded `wslc` CLI fallback only for
 entrypoint/user/labels, reuse, resource copy and image builds. It requires no Docker installation. The
 Docker backend is built on [Testcontainers for .NET](https://dotnet.testcontainers.org/).
@@ -71,7 +71,7 @@ want to fix the runtime.
 **WSL Containers backend**
 
 - An **x64** Windows host where WSL 2 runs (Windows 11, Windows 10 version 2004 or later, or Windows
-  Server 2025) with virtualisation enabled and **WSL 3.0.5 or later** from the stable channel:
+  Server 2025) with virtualisation enabled and **WSL 3.1.0 or later** from the stable channel:
   `wsl --install --no-distribution`, or `wsl --update`. ARM64 is not supported. The full list is in
   [Host requirements](docs/wiki/Consumer-Requirements.md#host-requirements-wsl-containers-backend).
 - A consuming project that is **.NET 10 or .NET 11** (.NET 8 and .NET 9 are not supported). A
@@ -92,8 +92,8 @@ enough for a consumer.
 Verify:
 
 ```powershell
-wsl --version     # WSL 3.0.5 or later (run 'wsl --update' if older)
-wslc version      # ships with WSL (%ProgramFiles%\WSL\wslc.exe); e.g. 3.0.5.0
+wsl --version     # WSL 3.1.0 or later (run 'wsl --update' if older)
+wslc version      # ships with WSL (%ProgramFiles%\WSL\wslc.exe); e.g. 3.1.0.0
 ```
 
 ```bash

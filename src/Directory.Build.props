@@ -4,7 +4,7 @@
 		<ExcludePurviewTelemetry Condition="'$(MSBuildProjectName)' == 'Environment'">true</ExcludePurviewTelemetry>
 		<!--
 		  Every project that declares no target framework of its own resolves through Purview.BuildSdk's
-		  `Supported` set: every .NET release still in support, which in Purview.BuildSdk 2.2.0 is
+		  `Supported` set: every .NET release still in support, which in Purview.BuildSdk 2.4.0 is
 		  net10.0;net11.0. Selecting the named set (rather than relying on the `Current` default) ties
 		  the packages to the support lifecycle, so a future SDK bump moves them with it.
 
@@ -20,7 +20,7 @@
 		<PurviewTargetFrameworksSupported Condition="'$(_PurviewIsTestSubtree)' == 'true'"
 			>net11.0-windows10.0.19041.0</PurviewTargetFrameworksSupported>
 		<!--
-		  .NET 11 features. Purview.BuildSdk 2.2.0 made both opt-in (2.0.0 applied them by default), so
+		  .NET 11 features. Purview.BuildSdk 2.4.0 made both opt-in (2.0.0 applied them by default), so
 		  they are declared explicitly. Both only affect net11.0+ targets; the net10.0 builds are
 		  unchanged.
 

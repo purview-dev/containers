@@ -1,7 +1,7 @@
 # Consumer Requirements
 
 What a .NET project and its host need to use `Purview.Containers`: the supported target frameworks
-(.NET 10 and .NET 11), the WSL Containers host requirements (x64, WSL 3.0.5 or later), and the
+(.NET 10 and .NET 11), the WSL Containers host requirements (x64, WSL 3.1.0 or later), and the
 `PCC0001`/`PCC0002` build errors that enforce them.
 
 The WSL Containers backend package is **multi-target**. It ships Windows builds
@@ -22,7 +22,7 @@ the `net11.0` assets, which are compiled with `runtime-async=on` and can use the
 The WSLC SDK-only path keeps its existing prerequisites. Entry-point/user/label overrides, reuse, file
 copy and Dockerfile builds additionally require the `wslc` CLI that ships with WSL (found on PATH or at
 `%ProgramFiles%\WSL\wslc.exe`); named networks,
-aliases, Linux capabilities and host loopback use the managed SDK (3.0.5+).
+aliases, Linux capabilities and host loopback use the managed SDK (3.1.0+).
 The CLI operates in the SDK-owned session/store, not the user's default CLI session. Missing CLI support
 fails explicitly, without switching backends. See [Capabilities and Cancellation](guide/Backend-Capabilities.md)
 for operation deadlines, resource ownership and native cancellation limits.
@@ -143,7 +143,7 @@ automatic selection falls through to Docker.
 
 ### 4. Windows SDK targeting pack version
 
-`Microsoft.WSL.Containers` 3.0.5's projection references `Microsoft.Windows.SDK.NET`
+`Microsoft.WSL.Containers` 3.1.0's projection references `Microsoft.Windows.SDK.NET`
 `10.0.26100.79`. Targeting a Windows target framework (`net10.0-windows10.0.19041.0` or
 `net11.0-windows10.0.19041.0`) resolves a lower pack (`10.0.19041.x`) by default and the compiler rejects
 the mismatch:
@@ -169,10 +169,10 @@ This is the authoritative list; other pages state the short form and link here.
 1. **x64 only.** The backend runs in x64 processes. ARM64 and x86 are not supported: a Windows-target
    consumer fails the build with `PCC0002`, and a platform-neutral consumer in a non-x64 process sees
    the backend reported unavailable, so automatic selection falls through to Docker.
-2. **WSL 3.0.5 or later**, from the normal stable channel: `wsl --install --no-distribution` for a new
+2. **WSL 3.1.0 or later**, from the normal stable channel: `wsl --install --no-distribution` for a new
    install, or `wsl --update`. WSL Containers has been generally available in the stable channel since
    WSL 3.0.1; the `--pre-release` channel is not needed. The floor follows the bundled
-   `Microsoft.WSL.Containers` SDK (3.0.5) and is checked at run time: an older WSL is reported as
+   `Microsoft.WSL.Containers` SDK (3.1.0) and is checked at run time: an older WSL is reported as
    incompatible with "Run 'wsl --update'".
 3. **Windows wherever WSL 2 runs:** Windows 11, Windows 10 version 2004 (build 19041) or later with
    current updates, or Windows Server 2025. The library carries no Windows-version check of its own —
@@ -188,7 +188,7 @@ Windows 10 and Windows Server 2022 are untested.
 
 A host that falls short is reported with its fix, by `WslContainerBackend.GetInfoAsync()` and in
 `ContainerBackendUnavailableException`. For example: "The Virtual Machine Platform Windows feature is
-not enabled… run 'wsl --install --no-distribution'…", "WSL 3.0.3 is older than WSL 3.0.5, the
+not enabled… run 'wsl --install --no-distribution'…", "WSL 3.0.3 is older than WSL 3.1.0, the
 minimum… Run 'wsl --update'.", or, when WSL is newer than the bundled SDK, "Update the
 Purview.Containers.Wsl package…".
 
@@ -217,8 +217,8 @@ runs on WSLC locally and Docker in CI with no further configuration:
 		<TargetFramework>net10.0</TargetFramework> <!-- auto: WSLC on Windows, Docker elsewhere -->
 	</PropertyGroup>
 	<ItemGroup>
-		<PackageReference Include="Purview.Containers.PostgreSql" Version="1.0.0-prerelease.14" />
-		<PackageReference Include="Purview.Containers.Wsl" Version="1.0.0-prerelease.14" />
+		<PackageReference Include="Purview.Containers.PostgreSql" Version="1.0.0-prerelease.15" />
+		<PackageReference Include="Purview.Containers.Wsl" Version="1.0.0-prerelease.15" />
 	</ItemGroup>
 </Project>
 ```
@@ -306,7 +306,7 @@ unconditionally — every inner build is supported:
 	<TargetFrameworks>net10.0;net11.0;net10.0-windows10.0.19041.0</TargetFrameworks>
 </PropertyGroup>
 <ItemGroup>
-	<PackageReference Include="Purview.Containers.Wsl" Version="1.0.0-prerelease.14" />
+	<PackageReference Include="Purview.Containers.Wsl" Version="1.0.0-prerelease.15" />
 </ItemGroup>
 ```
 
