@@ -25,7 +25,7 @@ Attach another container using the same backend and `WithNetwork(network.Name)` 
 `cache:6379`. Dispose containers before disposing the network. Names/aliases must not contain secrets.
 Network aliases require an explicit network; a named network cannot be combined with `None`.
 
-Docker uses Testcontainers networks. WSLC uses the managed `Microsoft.WSL.Containers` 3.0.5 network API
+Docker uses Testcontainers networks. WSLC uses the managed `Microsoft.WSL.Containers` 3.1.0 network API
 (`Session.CreateNetwork`/`DeleteNetwork` and `ContainerSettings.Networks`), so creating a managed network
 and attaching containers with aliases no longer needs the `wslc` CLI. The ordinary default-bridge path
 remains SDK-only as well. See [Capabilities and Cancellation](Backend-Capabilities.md) for timeouts and
@@ -36,7 +36,7 @@ so `WithNetwork(...).WithNetworkAliases(...)` is the supported shape for contain
 
 ## Host loopback (WSLC)
 
-`Microsoft.WSL.Containers` 3.0.5 can expose the Windows host loopback interface to the session under a
+`Microsoft.WSL.Containers` 3.1.0 can expose the Windows host loopback interface to the session under a
 hostname you choose. It is session-wide and off by default:
 
 ```csharp

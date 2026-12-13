@@ -57,7 +57,7 @@ whenever a target framework, a backend package or the `buildTransitive` assets c
 
 - Shared extended APIs cover entrypoint/user/labels, exec overrides, resource copy, one-shot exit waits,
   managed bridge networks/aliases, Linux capabilities, session host loopback, builds and reuse. WSLC uses
-  the managed `Microsoft.WSL.Containers` 3.0.5 SDK for lifecycle, images, networks, capabilities and host
+  the managed `Microsoft.WSL.Containers` 3.1.0 SDK for lifecycle, images, networks, capabilities and host
   loopback, and the SDK-owned session with a bounded `wslc` subprocess only for SDK-missing capabilities
   (entrypoint/user/labels, copy, builds, reuse); ordinary SDK-only consumers need no CLI. `wslc` is
   found on PATH or at `%ProgramFiles%\WSL\wslc.exe`.
@@ -140,7 +140,7 @@ whenever a target framework, a backend package or the `buildTransitive` assets c
   `net11.0`** on any platform. `Purview.Containers.Wsl` is **multi-target**: `net10.0`/`net11.0` (portable
   facades) and `net10.0-windows10.0.19041.0`/`net11.0-windows10.0.19041.0` (the WSLC implementations).
   `src/Directory.Build.props` selects Purview.BuildSdk's `Supported` target-framework set
-  (`PurviewTargetFrameworkSet=Supported`, `net10.0;net11.0` in BuildSdk 2.2.0) for every project that
+  (`PurviewTargetFrameworkSet=Supported`, `net10.0;net11.0` in BuildSdk 2.4.0) for every project that
   declares no target of its own, and pins that set to `net11.0-windows10.0.19041.0` for `src/tests` so
   the WSLC tests bind the implementation. `Wsl.csproj` derives its four targets from the same set (each
   supported framework plus its `-windows10.0.19041.0` build) and selects files with a
@@ -150,7 +150,7 @@ whenever a target framework, a backend package or the `buildTransitive` assets c
   [Consumer Requirements](docs/wiki/Consumer-Requirements.md); update that page whenever a target
   framework, the `buildTransitive` defaults, the payload layout or the `PCC0001`/`PCC0002` guards change.
 - The `net11.0` builds are compiled with `runtime-async=on` and the C# 15
-  `updated-memory-safety-rules` tier. Purview.BuildSdk 2.2.0 makes both **opt-in**, so
+  `updated-memory-safety-rules` tier. Purview.BuildSdk 2.4.0 makes both **opt-in**, so
   `src/Directory.Build.props` sets `PurviewRuntimeAsync=true` and `MemorySafetyRules=2` explicitly; do not
   remove them. The runtime manages suspension instead of compiler-generated state machines, which lowers
   async overhead and makes live stack traces name the real methods. `Wsl.UnitTests/BuildFeatureTests.cs`

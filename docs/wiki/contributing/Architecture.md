@@ -92,7 +92,7 @@ and the WSL backend derives its Windows builds from the same set.
 - `net11.0` is compiled with `runtime-async=on` and the C# 15 updated memory-safety rules
   (`MemorySafetyRules=2`). The runtime manages suspension and resumption instead of compiler-generated
   state machines, which lowers async overhead and makes live stack traces (profiler, `new StackTrace()`,
-  debugger) name the real methods. Purview.BuildSdk 2.2.0 makes both features opt-in, so
+  debugger) name the real methods. Purview.BuildSdk 2.4.0 makes both features opt-in, so
   `src/Directory.Build.props` enables them (`PurviewRuntimeAsync=true`, `MemorySafetyRules=2`);
   `Wsl.UnitTests/BuildFeatureTests.cs` guards that both are on in the shipped build.
 - The WSL Containers backend uses the same split for its Windows builds, and a single implementation

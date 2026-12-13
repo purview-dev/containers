@@ -27,7 +27,7 @@ A consumer of any backend other than WSL needs only a portable `net10.0` or `net
 WSLC features missing from the managed SDK (entrypoint/user/labels, reuse, copy
 and Dockerfile builds) additionally require the `wslc` CLI that ships with WSL (found on PATH or at
 `%ProgramFiles%\WSL\wslc.exe`); networks/aliases, Linux capabilities and
-host loopback use the managed SDK 3.0.5. The ordinary SDK-only path is unchanged.
+host loopback use the managed SDK 3.1.0. The ordinary SDK-only path is unchanged.
 Use `purview-containers-capabilities` for the feature/cancellation boundary.
 
 ## Most projects need nothing
@@ -69,9 +69,9 @@ value you have not chosen.
 - **x64 only.** A non-x64 Windows-target consumer fails the build with `PCC0002`; a platform-neutral
   consumer in a non-x64 process sees `wsl` reported unavailable ("supports x64 processes only"), so
   automatic selection falls through to Docker.
-- **WSL 3.0.5 or later** from the normal stable channel — `wsl --install --no-distribution` for a new
+- **WSL 3.1.0 or later** from the normal stable channel — `wsl --install --no-distribution` for a new
   install, or `wsl --update`. The `--pre-release` channel is not needed. The floor follows the bundled
-  `Microsoft.WSL.Containers` SDK (3.0.5) and is checked at run time.
+  `Microsoft.WSL.Containers` SDK (3.1.0) and is checked at run time.
 - **Windows wherever WSL 2 runs**: Windows 11, Windows 10 version 2004 (build 19041) or later with
   current updates, or Windows Server 2025. The library adds no Windows-version check; WSL reports an
   unsupported Windows as `WSL_E_OS_NOT_SUPPORTED`.

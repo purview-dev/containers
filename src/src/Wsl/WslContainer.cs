@@ -86,7 +86,7 @@ public class WslContainer : IContainer
 				)
 				.ConfigureAwait(false);
 
-			// Microsoft.WSL.Containers 3.0.5 supplies named networks, aliases, capabilities and host
+			// Microsoft.WSL.Containers 3.1.0 supplies named networks, aliases, capabilities and host
 			// loopback directly, so only entrypoint/user/labels/reuse still need the CLI.
 			_usesCLI =
 				Configuration.Entrypoint.Count > 0

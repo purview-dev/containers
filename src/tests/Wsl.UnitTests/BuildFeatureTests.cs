@@ -5,7 +5,7 @@ namespace Purview.Containers.Wsl;
 
 /// <summary>
 /// Guards the build shape of the net11.0 assembly documented in
-/// <c>docs/wiki/Consumer-Requirements.md</c>. Purview.BuildSdk 2.2.0 makes both .NET 11 features
+/// <c>docs/wiki/Consumer-Requirements.md</c>. Purview.BuildSdk 2.4.0 makes both .NET 11 features
 /// opt-in, so <c>src/Directory.Build.props</c> enables them explicitly; these tests fail if that
 /// opt-in is lost.
 /// </summary>

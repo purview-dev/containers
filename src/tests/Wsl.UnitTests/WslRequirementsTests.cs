@@ -11,16 +11,16 @@ public class WslRequirementsTests
 	[Test]
 	public async Task MinimumWslVersion_IsStampedFromTheCentralPin()
 	{
-		// Directory.Packages.props: MinimumWslVersion follows MicrosoftWSLContainersVersion (3.0.5).
-		await Assert.That(WslRequirements.MinimumWslVersion).IsEqualTo(new Version(3, 0, 5));
-		await Assert.That(WslRequirements.SdkVersion).IsEqualTo(new Version(3, 0, 5));
+		// Directory.Packages.props: MinimumWslVersion follows MicrosoftWSLContainersVersion (3.1.0).
+		await Assert.That(WslRequirements.MinimumWslVersion).IsEqualTo(new Version(3, 1, 0));
+		await Assert.That(WslRequirements.SdkVersion).IsEqualTo(new Version(3, 1, 0));
 		await Assert.That(WslRequirements.MinimumWslVersion >= WslRequirements.SdkVersion).IsTrue();
 	}
 
 	[Test]
-	[Arguments(3, 0, 5)]
-	[Arguments(3, 0, 6)]
 	[Arguments(3, 1, 0)]
+	[Arguments(3, 1, 1)]
+	[Arguments(3, 2, 0)]
 	[Arguments(4, 0, 0)]
 	public async Task DescribeVersion_AtOrAboveTheFloor_IsAccepted(int major, int minor, int revision)
 	{
@@ -37,7 +37,7 @@ public class WslRequirementsTests
 
 		await Assert.That(reason).IsNotNull();
 		await Assert.That(reason!).Contains($"WSL {major}.{minor}.{revision}");
-		await Assert.That(reason).Contains("3.0.5");
+		await Assert.That(reason).Contains("3.1.0");
 		await Assert.That(reason).Contains("wsl --update");
 	}
 
@@ -58,14 +58,15 @@ public class WslRequirementsTests
 
 		await Assert.That(reason).Contains("wsl --install --no-distribution");
 		await Assert.That(reason).Contains("wsl --update");
-		await Assert.That(reason).Contains("3.0.5");
+		await Assert.That(reason).Contains("3.1.0");
 	}
 
 	[Test]
 	public async Task Describe_SdkNeedsUpdate_PointsAtThePackageNotWsl()
 	{
-		var reason = WslRequirements.Describe(WslComponent.SdkNeedsUpdate, new Version(3, 1, 0));
+		var reason = WslRequirements.Describe(WslComponent.SdkNeedsUpdate, new Version(3, 2, 0));
 
+		await Assert.That(reason).Contains("3.2.0");
 		await Assert.That(reason).Contains("3.1.0");
 		await Assert.That(reason).Contains("Update the Purview.Containers.Wsl package");
 	}

@@ -3,7 +3,7 @@
 Purview.Containers is a Testcontainers-style .NET library for integration tests that run throwaway
 Linux containers on **Microsoft WSL Containers (WSLC)**, with no Docker installation, or on **Docker**
 through Testcontainers. The same test code runs on either runtime. The WSLC backend is built directly
-against the `Microsoft.WSL.Containers` 3.0.5 managed package, with a bounded `wslc` CLI fallback only for
+against the `Microsoft.WSL.Containers` 3.1.0 managed package, with a bounded `wslc` CLI fallback only for
 capabilities the SDK does not expose; see [Capabilities and Cancellation](guide/Backend-Capabilities.md).
 
 The packages are published under the `Purview.Containers.*` package IDs.
@@ -69,7 +69,7 @@ The packages are published under the `Purview.Containers.*` package IDs.
 ## Requirements
 
 - **WSL Containers backend:** an **x64** Windows host where WSL 2 runs (Windows 11, Windows 10 version
-  2004 or later, or Windows Server 2025) with virtualisation enabled and **WSL 3.0.5 or later** from the
+  2004 or later, or Windows Server 2025) with virtualisation enabled and **WSL 3.1.0 or later** from the
   stable channel (`wsl --install --no-distribution`, or `wsl --update`). ARM64 is not supported. See
   [Host requirements](Consumer-Requirements.md#host-requirements-wsl-containers-backend).
 - **Docker backend:** any reachable Docker daemon (Docker Desktop, Docker Engine in WSL2, or a CI runner).
@@ -86,8 +86,8 @@ The packages are published under the `Purview.Containers.*` package IDs.
   [Consumer Requirements](Consumer-Requirements.md).
 
 ```powershell
-wsl --version     # WSL 3.0.5 or later (run 'wsl --update' if older)
-wslc version      # ships with WSL (%ProgramFiles%\WSL\wslc.exe); e.g. 3.0.5.0
+wsl --version     # WSL 3.1.0 or later (run 'wsl --update' if older)
+wslc version      # ships with WSL (%ProgramFiles%\WSL\wslc.exe); e.g. 3.1.0.0
 ```
 
 The library reports missing prerequisites through `WslContainerRuntime.GetInfoAsync()`; it never installs or

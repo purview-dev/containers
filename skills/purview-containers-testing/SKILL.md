@@ -75,7 +75,7 @@ Print `wsl --version` and `wslc version` in WSLC jobs so provisioning failures a
 - **Docker half** — runs on every pull request, on `ubuntu-latest`.
 - **WSLC contract** — runs on every pull request on the hosted `windows-2025` runner (GitHub's hosted
   `windows-2022` runner cannot run the WSLC suites), with nested virtualisation and the stable WSL
-  brought to 3.0.5 or later by `wsl --update` in the workflow.
+  brought to 3.1.0 or later by `wsl --update` in the workflow.
 - **Full WSLC matrix** — runs nightly on `windows-2025`, or on demand on a hosted or self-hosted runner:
 
   ```bash
@@ -87,7 +87,7 @@ Print `wsl --version` and `wslc version` in WSLC jobs so provisioning failures a
   shared WSLC image store is never contended. Use `scope: contract` for the backend contract alone.
 
 Self-hosted runner prerequisites: a **Windows x64** runner labelled `self-hosted` and `wslc`, with
-virtualisation enabled, WSL 3.0.5 or later from the stable channel (`wsl --install --no-distribution`
+virtualisation enabled, WSL 3.1.0 or later from the stable channel (`wsl --install --no-distribution`
 or `wsl --update`) and the pinned .NET SDK. ARM64 runners are not supported. Tell
 `actionlint` about the custom label in `.github/actionlint.yaml`.
 

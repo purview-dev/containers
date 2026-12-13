@@ -86,7 +86,7 @@ jobs:
           # installs exactly what a consumer gets. The backend's floor is MinimumWslVersion, which follows
           # MicrosoftWSLContainersVersion in Directory.Packages.props; read it from there so the two
           # cannot drift.
-          wsl --update
+          wsl --update --pre-release
           wsl --version
           $wslc = 'C:\Program Files\WSL\wslc.exe'
           if (-not (Test-Path $wslc)) {
