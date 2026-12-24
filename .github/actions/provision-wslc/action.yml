@@ -1,0 +1,78 @@
+name: Provision WSL Containers
+
+# Decides from the library's own host check, never from a version comparison in YAML: `WslHostProbe`
+# runs WslContainerRuntime.GetInfoAsync() — the same check backend auto-selection and the WSLC test
+# suites use — and prints its actionable reasons. WSL is updated only while the host is not usable,
+# trying the stable channel first and the pre-release channel only as a fallback, so:
+#
+#   - a host that already works (a warm self-hosted runner, or a stable WSL that meets the floor) is
+#     left untouched;
+#   - a floor that tracks a pre-release WSL Containers SDK is still met, without this action naming a
+#     WSL version or a channel;
+#   - the action returns to the stable channel on its own once the floor ships there;
+#   - a failure reports the library's reasons, which name the fix.
+#
+# Run it after the solution has been built: the probe is part of the build output.
+description: Checks that the host can run WSL Containers and updates WSL only while it cannot.
+
+inputs:
+  update:
+    description: >-
+      Update WSL when the host is not usable. Set to false on a runner the operator provisions (a
+      self-hosted machine), so the job only verifies it.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Report the WSL host
+      shell: pwsh
+      run: |
+        # Diagnostics only: the probe below decides whether the host is usable, so a missing or broken
+        # WSL must not fail this step.
+        if (Get-Command wsl -ErrorAction SilentlyContinue) {
+          wsl --version
+        }
+        $wslc = 'C:\Program Files\WSL\wslc.exe'
+        if (Test-Path -LiteralPath $wslc) {
+          & $wslc version
+        }
+        $global:LASTEXITCODE = 0
+
+    - name: Probe the host and provision WSL when it is not usable
+      shell: pwsh
+      env:
+        PROVISION_WSL_UPDATE: ${{ inputs.update }}
+      run: |
+        $probe = Get-ChildItem -Path 'src/tools/WslHostProbe/bin/Release' -Recurse -Filter 'Purview.Containers.WslHostProbe.dll' -ErrorAction SilentlyContinue | Select-Object -First 1
+        if (-not $probe) {
+          throw 'The WSL host probe has not been built. Build the solution before this action: dotnet build src/Containers.slnx --configuration Release.'
+        }
+
+        function Test-WslcHost {
+          # Out-Host keeps the probe report visible without swallowing it into this function's return value.
+          dotnet $probe.FullName | Out-Host
+          return $LASTEXITCODE -eq 0
+        }
+
+        if (Test-WslcHost) {
+          Write-Host 'The host runs WSL Containers; nothing to provision.'
+          exit 0
+        }
+
+        if ($env:PROVISION_WSL_UPDATE -ne 'true') {
+          throw 'This host cannot run WSL Containers and the workflow may not update WSL here (update: false). Provision the host as the probe report above describes.'
+        }
+
+        Write-Host 'The host cannot run WSL Containers yet; updating WSL from the stable channel.'
+        wsl --update
+
+        if (Test-WslcHost) { exit 0 }
+
+        Write-Host 'The stable channel did not make the host usable; updating WSL from the pre-release channel.'
+        wsl --update --pre-release
+
+        if (Test-WslcHost) { exit 0 }
+
+        throw 'The host still cannot run WSL Containers after updating WSL from the stable and pre-release channels. The probe report above names what is missing and how to fix it.'

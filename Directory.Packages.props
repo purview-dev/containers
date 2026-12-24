@@ -50,6 +50,12 @@
 
 	<ItemGroup Label="Transitive Pinning">
 		<!--
+		  Aspire.Hosting 17.0.x pulls YamlDotNet 18.1.0, which NuGet audit rejects as a known high-severity
+		  vulnerability (NU1903, GHSA-r5w3-c3gf-w53h, patched in 18.1.2), so a clean restore fails as soon
+		  as the advisory is known. Pin the patched release.
+		-->
+		<PackageVersion Include="YamlDotNet" Version="18.1.2" />
+		<!--
 		  Transitive pin for a package the Azure SDK pulls in below its patched version. It is on the
 		  .NET 10 servicing line on purpose: the .NET 8/.NET 9 lines are no longer supported, and a
 		  component declares the lowest band a consumer on the oldest supported framework can take.

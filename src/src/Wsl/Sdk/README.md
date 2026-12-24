@@ -33,8 +33,9 @@ consuming assembly. To also run the same test code on Docker in Linux CI, refere
 - **An x64 Windows host where WSL 2 runs** (Windows 11, Windows 10 version 2004 or later with current
   updates, or Windows Server 2025), with virtualisation enabled in the firmware and the Virtual Machine
   Platform feature on. ARM64 and x86 are not supported.
-- **WSL 3.1.0 or later** from the stable channel: `wsl --install --no-distribution` (new install) or
-  `wsl --update`. No `--pre-release` channel is needed. The floor follows the bundled
+- **WSL 3.1.0 or later**: `wsl --install --no-distribution` on a new host, then `wsl --update --pre-release`
+  — 3.1.0 is on the pre-release channel today, and `wsl --update` alone is enough once it ships stable. The
+  floor follows the bundled
   `Microsoft.WSL.Containers` SDK and is checked at run time; an older WSL is reported with the fix. The
   library adds no Windows-version check of its own: WSL decides, and reports `WSL_E_OS_NOT_SUPPORTED`.
   Tested on Windows 11 23H2 and Windows Server 2025; the full list is in the

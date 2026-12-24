@@ -33,6 +33,11 @@
 		<Project Path="../samples/getting-started/WslSample/WslSample.csproj" />
 	</Folder>
 
+	<Folder Name="/tools/">
+		<!-- CI helper: the WSLC workflows probe the host with it before running the tests. -->
+		<Project Path="tools/WslHostProbe/WslHostProbe.csproj" />
+	</Folder>
+
 	<Folder Name="/tests/">
 		<Project Path="tests/Environment.UnitTests/Environment.UnitTests.csproj" />
 		<Project Path="tests/AzureKeyVaultEmulator.IntegrationTests/AzureKeyVaultEmulator.IntegrationTests.csproj" />

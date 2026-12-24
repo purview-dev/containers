@@ -33,6 +33,7 @@ whenever a target framework, a backend package or the `buildTransitive` assets c
 | `src/src/<Module>` | Service modules (`Purview.Containers.<Module>`, `net10.0` and `net11.0`); each is a thin layer over the abstractions and carries a bespoke `Sdk/README.md` |
 | `src/src/<Project>/Sdk` | Package-only assets. `Sdk/README.md` is packed as the package README (suppressing the repo-root README); `Sdk/buildTransitive/**` ships MSBuild assets to consumers (the abstractions' backend registration, each backend package's own registration entry, and the WSL backend's consumer defaults and guards) |
 | `src/tests` | TUnit unit (`*.UnitTests`) and container integration (`*.IntegrationTests`) projects: the WSLC suites need a WSLC host, `Docker.IntegrationTests` and `Modules.DockerIntegrationTests` need a Docker daemon |
+| `src/tools/WslHostProbe` | Host probe the WSLC workflows run before the tests (`just probe-wsl` runs it locally): prints `WslContainerRuntime.GetInfoAsync()` and exits non-zero with the library's actionable reasons when the host cannot run WSLC |
 | `docs/wiki` | User-facing documentation wiki, aggregated by the purview-dev website. `Backends.md` is the consumer guide to choosing and configuring WSLC or Docker |
 | `samples/getting-started` | Runnable consumer-shaped samples (WSLC and Docker) built with the solution; `just sample-wsl` / `just sample-docker` |
 | `mkdocs.yml` | Wiki site configuration (`docs_dir: docs/wiki`) |
@@ -66,7 +67,9 @@ whenever a target framework, a backend package or the `buildTransitive` assets c
   `MinimumWslVersion` in `Directory.Packages.props` (it follows the `Microsoft.WSL.Containers` SDK
   pin) and is enforced at run time by `WslRequirements`. Do not add a Windows-build check: WSL owns
   that floor and reports `WSL_E_OS_NOT_SUPPORTED`. Every unavailable/incompatible reason must name its
-  fix (for example "Run 'wsl --update'"). The authoritative host list is
+  fix, including the pre-release alternative while the floor tracks a pre-release WSL (for example
+  "Run 'wsl --update', or 'wsl --update --pre-release' if the stable channel does not offer WSL 3.1.0
+  yet"). The authoritative host list is
   [Consumer Requirements](docs/wiki/Consumer-Requirements.md#host-requirements-wsl-containers-backend).
 - Never swallow caller cancellation as a successful exec/stop. Startup is a total five-minute managed
   budget; exec defaults to one minute, stop to 15 seconds and cleanup to 30 seconds. Synchronous WSLC
@@ -300,8 +303,12 @@ Commit messages follow Conventional Commits enforced by the `commit-msg` lefthoo
   nightly on `windows-2025` and can be dispatched manually against either the hosted runner or a
   self-hosted Windows runner with the custom `wslc` label (documented in [Testing](docs/wiki/contributing/Testing.md)).
   The WSLC suites run on the hosted `windows-2025` runner (GitHub's hosted `windows-2022` runner cannot
-  run them), and the workflows bring WSL up to date with the stable-channel `wsl --update`; no
-  `--pre-release` channel is used. `.github/actionlint.yaml` declares the custom label.
+  run them). The WSLC jobs build first and then run `.github/actions/provision-wslc`, which probes the
+  host with the library's own `GetInfoAsync()` (`src/tools/WslHostProbe`) and updates WSL only while the
+  host is not usable — stable channel first, the pre-release channel as a fallback — so a floor that
+  tracks a pre-release SDK still runs and an already-usable runner is never touched; the self-hosted job
+  passes `update: false` and only verifies. Never gate a WSLC job on a `wslc version` comparison against
+  the pin: the probe is the compatibility decision. `.github/actionlint.yaml` declares the custom label.
 - The workflows pin `dotnet-version` to `global.json`'s `sdk.version`; keep them in sync, and keep
   `.config/purview-build.json` pointing at `src/Containers.slnx`. The shared workflow runs on
   `ubuntu-latest`, which is why `EnableWindowsTargeting=true` must stay in `src/Directory.Build.props`.

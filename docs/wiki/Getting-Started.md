@@ -9,8 +9,9 @@ Everything runs on one of two backends; pick the one that matches your machine �
 [Backends: WSLC or Docker](Backends.md) for the full comparison.
 
 - **WSL Containers backend:** an **x64** Windows host where WSL 2 runs (Windows 11, Windows 10 version
-  2004 or later, or Windows Server 2025) with virtualisation enabled and **WSL 3.1.0 or later** from the
-  stable channel (`wsl --install --no-distribution`, or `wsl --update`); ARM64 is not supported — see
+  2004 or later, or Windows Server 2025) with virtualisation enabled and **WSL 3.1.0 or later**
+  (`wsl --install --no-distribution`, then `wsl --update --pre-release` while 3.1.0 is on the pre-release
+  channel); ARM64 is not supported — see
   [Host requirements](Consumer-Requirements.md#host-requirements-wsl-containers-backend). A consuming
   project must be **.NET 10 or .NET 11** (**.NET 8 and
   .NET 9 are not supported**): a platform-neutral `net10.0` or `net11.0` project binds the portable facade

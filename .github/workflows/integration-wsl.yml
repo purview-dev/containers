@@ -1,7 +1,10 @@
 name: Integration (WSL Containers)
 
 # The WSLC suites need Windows Server 2025 with nested virtualisation, which GitHub's `windows-2025`
-# hosted runners provide. WSL Containers ships in the stable WSL channel (3.0.1 and later).
+# hosted runners provide. Provisioning is decided by the library, not a version check: the jobs build,
+# then .github/actions/provision-wslc probes the host with src/tools/WslHostProbe and updates WSL only
+# while the host is not usable (stable channel first, pre-release as a fallback). The self-hosted job
+# only verifies.
 #
 # Coverage:
 #   - every pull request: the WSLC contract suite, from pr.yml's `integration-wsl` job (fast)
@@ -64,31 +67,17 @@ jobs:
           # Keep in sync with `sdk.version` in global.json (and the other workflows).
           dotnet-version: "11.0.100"
 
-      - name: Install WSL Containers
-        shell: pwsh
-        run: |
-          # WSL Containers is generally available in the stable WSL channel (WSL 3.0.1 and later), so this
-          # installs exactly what a consumer gets. The backend's floor is MinimumWslVersion, which follows
-          # MicrosoftWSLContainersVersion in Directory.Packages.props; read it from there so the two
-          # cannot drift.
-          wsl --update
-          wsl --version
-          $wslc = 'C:\Program Files\WSL\wslc.exe'
-          if (-not (Test-Path $wslc)) {
-            throw "wslc.exe was not installed at $wslc; the runner did not get a WSL build with containers."
-          }
-          $minimum = [version](Select-Xml -Path Directory.Packages.props -XPath '//MicrosoftWSLContainersVersion').Node.InnerText
-          $installed = [version]((& $wslc version) -replace '^wslc\s+', '')
-          if ($installed -lt $minimum) {
-            throw "WSL $installed is older than $minimum, the minimum Purview.Containers.Wsl supports."
-          }
-          Write-Host "wslc $installed (minimum $minimum)"
-
       - name: Restore
         run: dotnet restore src/Containers.slnx
 
       - name: Build
         run: dotnet build src/Containers.slnx --configuration Release --no-restore
+
+      - name: Provision WSL Containers
+        # src/tools/WslHostProbe asks the library whether this host can run WSLC; WSL is updated only
+        # while it cannot, stable channel first and the pre-release channel as a fallback. The probe is
+        # part of the build output, so this runs after Build.
+        uses: ./.github/actions/provision-wslc
 
       - name: WSLC backend contract
         # Real containers on a shared WSLC session; the suite caps its own parallelism.
@@ -150,18 +139,19 @@ jobs:
           # Keep in sync with `sdk.version` in global.json (and the other workflows).
           dotnet-version: "11.0.100"
 
-      - name: Verify the WSL Containers host
-        shell: pwsh
-        run: |
-          wsl --version
-          $env:PATH = "C:\Program Files\WSL;$env:PATH"
-          & 'C:\Program Files\WSL\wslc.exe' version
-
       - name: Restore
         run: dotnet restore src/Containers.slnx
 
       - name: Build
         run: dotnet build src/Containers.slnx --configuration Release --no-restore
+
+      - name: Provision WSL Containers
+        # A self-hosted runner is provisioned by its operator, so this only verifies it with the same
+        # probe the hosted job provisions from, and fails with the library's reasons when it cannot run
+        # WSLC. It never updates WSL here.
+        uses: ./.github/actions/provision-wslc
+        with:
+          update: "false"
 
       - name: WSLC backend contract
         # Real containers on a shared WSLC session; ~27 tests and ~4 minutes.

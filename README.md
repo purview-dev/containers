@@ -71,8 +71,9 @@ want to fix the runtime.
 **WSL Containers backend**
 
 - An **x64** Windows host where WSL 2 runs (Windows 11, Windows 10 version 2004 or later, or Windows
-  Server 2025) with virtualisation enabled and **WSL 3.1.0 or later** from the stable channel:
-  `wsl --install --no-distribution`, or `wsl --update`. ARM64 is not supported. The full list is in
+  Server 2025) with virtualisation enabled and **WSL 3.1.0 or later**: `wsl --install --no-distribution`,
+  then `wsl --update --pre-release` while 3.1.0 is on the pre-release channel. ARM64 is not supported. The
+  full list is in
   [Host requirements](docs/wiki/Consumer-Requirements.md#host-requirements-wsl-containers-backend).
 - A consuming project that is **.NET 10 or .NET 11** (.NET 8 and .NET 9 are not supported). A
   platform-neutral `net10.0` or `net11.0` project binds the portable facade and gets automatic
@@ -92,7 +93,7 @@ enough for a consumer.
 Verify:
 
 ```powershell
-wsl --version     # WSL 3.1.0 or later (run 'wsl --update' if older)
+wsl --version     # WSL 3.1.0 or later (run 'wsl --update --pre-release' if older; 3.1.0 is pre-release today)
 wslc version      # ships with WSL (%ProgramFiles%\WSL\wslc.exe); e.g. 3.1.0.0
 ```
 

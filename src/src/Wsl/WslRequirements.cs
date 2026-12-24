@@ -42,6 +42,15 @@ static class WslRequirements
 
 	const string InstallCommand = "wsl --install --no-distribution";
 	const string UpdateCommand = "wsl --update";
+	const string PreReleaseUpdateCommand = "wsl --update --pre-release";
+
+	/// <summary>
+	/// The update advice every reason carries. The floor follows the bundled SDK, so while that pin is a
+	/// pre-release WSL release the stable channel cannot reach it; naming both keeps the fix workable on
+	/// the day the consumer reads it, and still points at the stable channel first.
+	/// </summary>
+	static string UpdateAdvice =>
+		$"'{UpdateCommand}', or '{PreReleaseUpdateCommand}' if the stable channel does not offer WSL {MinimumWslVersion} yet";
 
 	/// <summary>The oldest WSL release the backend accepts (stamped from Directory.Packages.props).</summary>
 	internal static Version MinimumWslVersion { get; } =
@@ -69,13 +78,13 @@ static class WslRequirements
 					+ $"firmware, run '{InstallCommand}' from an elevated terminal (or enable 'Virtual Machine "
 					+ "Platform' in Windows Features), and restart Windows.",
 			WslComponent.WslPackage =>
-				$"WSL is not installed, or is too old for WSL Containers. Run '{InstallCommand}' "
-					+ $"(or '{UpdateCommand}' if WSL is already installed); WSL {MinimumWslVersion} or later is required.",
+				$"WSL is not installed, or is too old for WSL Containers. Run '{InstallCommand}' for a new "
+					+ $"install, or {UpdateAdvice} to update; WSL {MinimumWslVersion} or later is required.",
 			WslComponent.SdkNeedsUpdate =>
 				$"The installed WSL{(installed is null ? string.Empty : $" ({installed})")} is "
 					+ $"newer than the WSL Containers SDK bundled with Purview.Containers.Wsl ({SdkVersion}). Update the "
 					+ "Purview.Containers.Wsl package to a release built against this WSL.",
-			_ => $"WSL Containers reports a missing component: {component}. Run '{UpdateCommand}'.",
+			_ => $"WSL Containers reports a missing component: {component}. Run {UpdateAdvice}.",
 		};
 
 	/// <summary>
@@ -86,7 +95,7 @@ static class WslRequirements
 		installed >= MinimumWslVersion
 			? null
 			: $"WSL {installed} is older than WSL {MinimumWslVersion}, the minimum this version of "
-				+ $"Purview.Containers.Wsl supports. Run '{UpdateCommand}'.";
+				+ $"Purview.Containers.Wsl supports. Run {UpdateAdvice}.";
 
 	/// <summary>The fix for an exception raised while probing the WSL Containers service.</summary>
 	internal static string Describe(Exception exception) =>
@@ -100,13 +109,13 @@ static class WslRequirements
 				+ $"(WSL_E_WSL_OPTIONAL_COMPONENT_REQUIRED). Run '{InstallCommand}' from an elevated terminal "
 				+ "and restart Windows.",
 			ClassNotRegistered => $"WSL is not installed (the WSL service is not registered). Run '{InstallCommand}', "
-				+ $"or '{UpdateCommand}' if WSL is already installed; WSL {MinimumWslVersion} or later is required.",
+				+ $"or {UpdateAdvice} if WSL is already installed; WSL {MinimumWslVersion} or later is required.",
 			_ when exception is DllNotFoundException or BadImageFormatException =>
 				"The native WSL Containers SDK (wslcsdk.dll) could not be loaded. The backend needs an x64 process "
 					+ "with wslcsdk.dll next to the application, which Purview.Containers.Wsl deploys; rebuild "
 					+ $"the project. ({exception.GetType().Name}: {exception.Message})",
 			_ => $"WSL Containers could not be queried ({exception.GetType().Name} 0x{exception.HResult:X8}: "
-				+ $"{exception.Message}). Check that WSL {MinimumWslVersion} or later is installed ('{UpdateCommand}').",
+				+ $"{exception.Message}). Check that WSL {MinimumWslVersion} or later is installed (run {UpdateAdvice}).",
 		};
 
 	static Version ReadMetadataVersion(string key)

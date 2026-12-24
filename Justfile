@@ -78,6 +78,13 @@ sample-docker:
 # Utilities
 # -----------------------------------------------------------------------------
 
+# Probes this host with the library's own WSL Containers compatibility check (src/tools/WslHostProbe, the
+# same probe the WSLC workflows run before the tests). Prints the WSL version and the actionable reason
+# for anything missing; exits non-zero when the host cannot run WSLC.
+[group('Utilities')]
+probe-wsl *args:
+    dotnet run --project src/tools/WslHostProbe/WslHostProbe.csproj {{ args }}
+
 # Opens the source folder in Visual Studio Code
 [group('Utilities')]
 code:
