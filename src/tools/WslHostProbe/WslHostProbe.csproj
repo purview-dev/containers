@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	  CI helper, not a package: reports whether this host can run WSL Containers using the library's own
+	  compatibility check (WslContainerRuntime.GetInfoAsync(), the same probe backend auto-selection and
+	  the WSLC test suites use) and exits non-zero with those actionable reasons when it cannot.
+
+	  The WSLC workflows run it before the tests (through .github/actions/provision-wslc) and only update
+	  WSL when it fails, so provisioning is driven by whether the host actually works rather than by a
+	  version comparison in the workflow, and an already-usable host is never touched. Run it locally
+	  with `just probe-wsl`.
+	-->
+	<PropertyGroup>
+		<OutputType>Exe</OutputType>
+		<!-- The same Windows target the WSLC test projects bind: the implementation, not the portable facade. -->
+		<TargetFramework>net11.0-windows10.0.19041.0</TargetFramework>
+		<IsPackable>false</IsPackable>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="../../src/Wsl/Wsl.csproj" />
+	</ItemGroup>
+</Project>

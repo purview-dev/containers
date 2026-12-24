@@ -169,11 +169,11 @@ This is the authoritative list; other pages state the short form and link here.
 1. **x64 only.** The backend runs in x64 processes. ARM64 and x86 are not supported: a Windows-target
    consumer fails the build with `PCC0002`, and a platform-neutral consumer in a non-x64 process sees
    the backend reported unavailable, so automatic selection falls through to Docker.
-2. **WSL 3.1.0 or later**, from the normal stable channel: `wsl --install --no-distribution` for a new
-   install, or `wsl --update`. WSL Containers has been generally available in the stable channel since
-   WSL 3.0.1; the `--pre-release` channel is not needed. The floor follows the bundled
-   `Microsoft.WSL.Containers` SDK (3.1.0) and is checked at run time: an older WSL is reported as
-   incompatible with "Run 'wsl --update'".
+2. **WSL 3.1.0 or later.** Install WSL with `wsl --install --no-distribution` on a new host, then
+   update with `wsl --update --pre-release`: 3.1.0 is on the pre-release channel today, while the stable
+   channel still publishes 3.0.5. Once 3.1.0 reaches the stable channel, `wsl --update` is enough. The
+   floor follows the bundled `Microsoft.WSL.Containers` SDK (3.1.0) and is checked at run time: an older
+   WSL is reported as incompatible with "Run 'wsl --update'".
 3. **Windows wherever WSL 2 runs:** Windows 11, Windows 10 version 2004 (build 19041) or later with
    current updates, or Windows Server 2025. The library carries no Windows-version check of its own —
    WSL decides, and an unsupported Windows is reported as `WSL_E_OS_NOT_SUPPORTED` with the fix.
@@ -189,8 +189,8 @@ Windows 10 and Windows Server 2022 are untested.
 A host that falls short is reported with its fix, by `WslContainerBackend.GetInfoAsync()` and in
 `ContainerBackendUnavailableException`. For example: "The Virtual Machine Platform Windows feature is
 not enabled… run 'wsl --install --no-distribution'…", "WSL 3.0.3 is older than WSL 3.1.0, the
-minimum… Run 'wsl --update'.", or, when WSL is newer than the bundled SDK, "Update the
-Purview.Containers.Wsl package…".
+minimum… Run 'wsl --update', or 'wsl --update --pre-release' if the stable channel does not offer WSL
+3.1.0 yet.", or, when WSL is newer than the bundled SDK, "Update the Purview.Containers.Wsl package…".
 
 ## What the packages do for you
 

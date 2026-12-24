@@ -32,7 +32,7 @@ Service modules (`Purview.Containers.PostgreSql`, `Redis`, …) are backend-neut
 |  | WSL Containers | Docker |
 | --- | --- | --- |
 | **Package** | `Purview.Containers.Wsl` | `Purview.Containers.Docker` |
-| **Prerequisite** | an x64 Windows host where WSL 2 runs (Windows 11, Windows 10 2004+, Windows Server 2025) with WSL 3.1.0 or later (`wsl --install --no-distribution` or `wsl --update`); see [host requirements](Consumer-Requirements.md#host-requirements-wsl-containers-backend) | any reachable Docker daemon (Docker Desktop, Docker Engine in WSL2, a VM, or a CI runner) |
+| **Prerequisite** | an x64 Windows host where WSL 2 runs (Windows 11, Windows 10 2004+, Windows Server 2025) with WSL 3.1.0 or later (`wsl --install --no-distribution`, then `wsl --update --pre-release` while 3.1.0 is on the pre-release channel); see [host requirements](Consumer-Requirements.md#host-requirements-wsl-containers-backend) | any reachable Docker daemon (Docker Desktop, Docker Engine in WSL2, a VM, or a CI runner) |
 | **Host OS** | Windows only, x64 only (no ARM64) | Windows, Linux, macOS |
 | **Project target framework** | `net10.0` or `net11.0`, any platform (portable facade), or `net10.0-windows10.0.19041.0`/`net11.0-windows10.0.19041.0`, x64 only (implementation bound directly) | `net10.0` or `net11.0`, any platform |
 | **How containers run** | the managed SDK, with `wslc` CLI fallback for SDK-missing features | the Docker Engine API via Testcontainers |
@@ -136,7 +136,7 @@ inside a test.
 WSL Containers:
 
 ```powershell
-wsl --version      # WSL itself: 3.1.0 or later ('wsl --update' if older)
+wsl --version      # WSL itself: 3.1.0 or later ('wsl --update --pre-release' if older; 3.1.0 is pre-release today)
 wslc version       # the WSLC CLI, shipped with WSL (%ProgramFiles%\WSL\wslc.exe)
 ```
 
@@ -410,9 +410,10 @@ jobs:
   the probe report instead of quietly selecting something else.
 
 For a **Windows** job that should exercise WSLC, use a `windows-2025` runner (Windows Server 2025 with
-nested virtualisation). WSL Containers ships in the stable WSL channel, so `wsl --update` brings the
-runner to WSL 3.1.0 or later; the library finds `wslc` at `%ProgramFiles%\WSL\wslc.exe` without a `PATH`
-change:
+nested virtualisation). WSL Containers ships in the stable WSL channel, but a floor that tracks a
+pre-release WSL Containers SDK — 3.1.0 today — can only be met from the pre-release channel until that
+release ships stable, so ask for it while the floor is pre-release. The library finds `wslc` at
+`%ProgramFiles%\WSL\wslc.exe` without a `PATH` change:
 
 ```yaml
   integration-windows:
@@ -431,7 +432,8 @@ change:
       - name: Install WSL Containers
         shell: pwsh
         run: |
-          wsl --update
+          # WSL 3.1.0 is on the pre-release channel today; drop --pre-release once it ships stable.
+          wsl --update --pre-release
           wsl --version
           & 'C:\Program Files\WSL\wslc.exe' version
       - run: dotnet restore
@@ -444,6 +446,12 @@ change:
 > contract suite on pull requests and the full service-module matrix nightly or on demand. If you run on a
 > self-hosted Windows runner instead, keep `PURVIEW_CONTAINERS_REQUIRE_BACKEND=wsl` so a host without WSLC
 > fails rather than silently skipping every test.
+>
+> Rather than pinning a WSL channel in the workflow, you can make the same decision the library makes: call
+> `WslContainerBackend.GetInfoAsync()` (for example from a small console project built with the solution),
+> accept the host when it reports the backend usable, and update WSL only while it does not — letting the
+> call's reasons be the failure message. That is how this repository's own WSLC jobs provision their
+> runner: see `.github/actions/provision-wslc` and `src/tools/WslHostProbe` (`just probe-wsl` locally).
 
 ### Retrying transient integration failures
 
@@ -499,8 +507,9 @@ No usable container backend was found (selection: auto).
 Install or fix a backend, or set PURVIEW_CONTAINERS_BACKEND to one of: wsl, docker.
 ```
 
-Fix the runtime it names (for WSLC: `wsl --install --no-distribution`, or `wsl --update` for a WSL older
-than 3.1.0; for Docker: start the daemon, or point `DOCKER_HOST` at it), or pin the backend that does work.
+Fix the runtime it names (for WSLC: `wsl --install --no-distribution` on a new host, then `wsl --update`
+for a WSL older than 3.1.0 — `wsl --update --pre-release` while 3.1.0 is on the pre-release channel; for
+Docker: start the daemon, or point `DOCKER_HOST` at it), or pin the backend that does work.
 Each reason names its own fix.
 
 **`The selected container backend 'docker' is not usable: …`** — you named a backend that cannot run here.

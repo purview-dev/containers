@@ -39,6 +39,20 @@ public class WslRequirementsTests
 		await Assert.That(reason!).Contains($"WSL {major}.{minor}.{revision}");
 		await Assert.That(reason).Contains("3.1.0");
 		await Assert.That(reason).Contains("wsl --update");
+		await Assert.That(reason).Contains("wsl --update --pre-release");
+	}
+
+	[Test]
+	public async Task UpdateAdvice_NamesThePreReleaseChannel_SoTheFixWorksWhileTheFloorIsPreRelease()
+	{
+		// The floor follows the Microsoft.WSL.Containers pin, so while that pin is a pre-release WSL the
+		// stable channel cannot reach it: the advice has to name the pre-release channel too, or the fix
+		// it prints loops.
+		var version = WslRequirements.DescribeVersion(new Version(3, 0, 5));
+		var package = WslRequirements.Describe(WslComponent.WslPackage, installed: null);
+
+		await Assert.That(version!).Contains("wsl --update --pre-release");
+		await Assert.That(package).Contains("wsl --update --pre-release");
 	}
 
 	[Test]
@@ -58,6 +72,7 @@ public class WslRequirementsTests
 
 		await Assert.That(reason).Contains("wsl --install --no-distribution");
 		await Assert.That(reason).Contains("wsl --update");
+		await Assert.That(reason).Contains("wsl --update --pre-release");
 		await Assert.That(reason).Contains("3.1.0");
 	}
 

@@ -69,8 +69,9 @@ The packages are published under the `Purview.Containers.*` package IDs.
 ## Requirements
 
 - **WSL Containers backend:** an **x64** Windows host where WSL 2 runs (Windows 11, Windows 10 version
-  2004 or later, or Windows Server 2025) with virtualisation enabled and **WSL 3.1.0 or later** from the
-  stable channel (`wsl --install --no-distribution`, or `wsl --update`). ARM64 is not supported. See
+  2004 or later, or Windows Server 2025) with virtualisation enabled and **WSL 3.1.0 or later**
+  (`wsl --install --no-distribution`, then `wsl --update --pre-release` while 3.1.0 is on the pre-release
+  channel). ARM64 is not supported. See
   [Host requirements](Consumer-Requirements.md#host-requirements-wsl-containers-backend).
 - **Docker backend:** any reachable Docker daemon (Docker Desktop, Docker Engine in WSL2, or a CI runner).
   Verify with `docker info`.
@@ -86,7 +87,7 @@ The packages are published under the `Purview.Containers.*` package IDs.
   [Consumer Requirements](Consumer-Requirements.md).
 
 ```powershell
-wsl --version     # WSL 3.1.0 or later (run 'wsl --update' if older)
+wsl --version     # WSL 3.1.0 or later (run 'wsl --update --pre-release' if older; 3.1.0 is pre-release today)
 wslc version      # ships with WSL (%ProgramFiles%\WSL\wslc.exe); e.g. 3.1.0.0
 ```
 

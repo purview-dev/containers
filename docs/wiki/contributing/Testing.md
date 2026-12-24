@@ -104,9 +104,16 @@ existed are never deleted, and the shared image store and host bind mounts are u
 
 The WSLC half used to be manual-only because no hosted runner was assumed to have WSL Containers. That is
 no longer true: GitHub's `windows-2025` runner is Windows Server 2025 with hardware nested virtualisation,
-and WSL Containers ships in the stable WSL channel, so `wsl --update` brings the runner to WSL 3.1.0 or
-later, including `wslc`. The workflow checks `C:\Program Files\WSL\wslc.exe` and prints its version by
-absolute path; the library itself finds `wslc` there without a `PATH` change.
+and WSL Containers ships in the stable WSL channel.
+
+The WSLC jobs build the solution and then run `.github/actions/provision-wslc`. It asks the library, not a
+version comparison, whether the host can run WSLC: `src/tools/WslHostProbe` runs
+`WslContainerRuntime.GetInfoAsync()` — the same probe auto-selection and the test suites use — and prints
+its actionable reasons (`just probe-wsl` runs the same probe locally). While the probe fails, the action
+updates WSL from the stable channel and, if that does not make the host usable, from the pre-release
+channel (3.1.0 is on the pre-release channel today). An already-usable host is never touched, and the
+action returns to the stable channel by itself once the floor ships there. A host that still fails the
+probe after both channels fails the job with the library's own reasons, which name the fix.
 
 Coverage is split for cost:
 
@@ -140,15 +147,17 @@ Register a **Windows x64** runner for this repository (or organisation) with the
 
 - A host that meets the
   [host requirements](../Consumer-Requirements.md#host-requirements-wsl-containers-backend): x64, a Windows
-  where WSL 2 runs, virtualisation enabled, and **WSL 3.1.0 or later** from the stable channel
-  (`wsl --install --no-distribution` or `wsl --update`), verified with `wsl --version` and `wslc version`.
+  where WSL 2 runs, virtualisation enabled, and **WSL 3.1.0 or later** (`wsl --install --no-distribution`,
+  then `wsl --update --pre-release` while 3.1.0 is on the pre-release channel), verified with
+  `wsl --version`, `wslc version` and **`just probe-wsl`** (the probe the job runs).
 - The **.NET 11 SDK** the repository pins in `global.json` (`11.0.100`).
 - GitHub Actions runner **2.327.1 or later**: the workflows use `actions/checkout@v7` and
   `actions/setup-dotnet@v6`, which run on Node.js 24.
 
-The job's first step prints `wsl --version` and `wslc version`, so a mis-provisioned runner fails
-immediately instead of surfacing as container timeouts. `actionlint` is told about the custom label in
-`.github/actionlint.yaml`.
+The job passes `update: false` to the provisioning action, so it only verifies the host with the same
+probe and reports `wsl --version` and `wslc version`; a mis-provisioned runner fails immediately with the
+library's reasons instead of surfacing as container timeouts. `actionlint` is told about the custom label
+in `.github/actionlint.yaml`.
 
 ## Expectations
 

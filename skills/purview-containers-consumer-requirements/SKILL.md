@@ -69,9 +69,10 @@ value you have not chosen.
 - **x64 only.** A non-x64 Windows-target consumer fails the build with `PCC0002`; a platform-neutral
   consumer in a non-x64 process sees `wsl` reported unavailable ("supports x64 processes only"), so
   automatic selection falls through to Docker.
-- **WSL 3.1.0 or later** from the normal stable channel — `wsl --install --no-distribution` for a new
-  install, or `wsl --update`. The `--pre-release` channel is not needed. The floor follows the bundled
-  `Microsoft.WSL.Containers` SDK (3.1.0) and is checked at run time.
+- **WSL 3.1.0 or later** — `wsl --install --no-distribution` on a new host, then `wsl --update
+  --pre-release`: 3.1.0 is on the pre-release channel today, and `wsl --update` alone is enough once it
+  ships stable. The floor follows the bundled `Microsoft.WSL.Containers` SDK (3.1.0) and is checked at
+  run time.
 - **Windows wherever WSL 2 runs**: Windows 11, Windows 10 version 2004 (build 19041) or later with
   current updates, or Windows Server 2025. The library adds no Windows-version check; WSL reports an
   unsupported Windows as `WSL_E_OS_NOT_SUPPORTED`.
@@ -82,7 +83,8 @@ value you have not chosen.
 
 Tested on Windows 11 23H2 and Windows Server 2025; Windows 10 and Windows Server 2022 are untested.
 `GetInfoAsync()` and `ContainerBackendUnavailableException` name the fix for each shortfall (for
-example "Run 'wsl --update'").
+example "Run 'wsl --update', or 'wsl --update --pre-release' if the stable channel does not offer WSL
+3.1.0 yet").
 
 ### Always spell out the Windows version
 
